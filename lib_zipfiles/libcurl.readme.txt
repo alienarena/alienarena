@@ -1,0 +1,13 @@
+Previously, Alien Arena compiled libcurl from bundled source files (CURL_STATICLIB). It now links dynamically against a prebuilt libcurl package (curl-8.15.0_5-win32.mingw.zip).
+
+Extract curl-8.15.0_5-win32.mingw.zip
+Copy include\curl\*.* to vs1010\include\curl
+Copy libcurl.dll.a to vs2010\lib\Release\libcurl.lib and vs2010\lib\Debug\libcurl.lib
+Copy bin\libcurl.dll to root (location of alienarena.exe)
+
+Note: If updating libcurl in the future, ensure the headers, libcurl.lib, and libcurl.dll all come from the same build and target architecture (x86/x64).
+
+
+libcurl sources don't have to be included anymore in the solution.
+It's important that CURL_STATICLIB isn't present in the PreprocessorDefinitions.
+
