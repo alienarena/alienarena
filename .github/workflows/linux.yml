@@ -1,0 +1,85 @@
+name: Linux builds
+
+# Runs on every branch push for now. The final triggers depend on the
+# branching rules, which haven't been agreed yet.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # An early warning for problems with new compilers. It doesn't fail the run.
+    continue-on-error: ${{ matrix.early_warning || false }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            id: linux
+            image: ubuntu:22.04
+            option: --install-deps
+          - name: Steam Linux (scout)
+            id: steam-linux-scout
+            image: registry.gitlab.steamos.cloud/steamrt/scout/sdk
+            option: --steam
+          - name: Steam Linux (sniper)
+            id: steam-linux-sniper
+            image: registry.gitlab.steamos.cloud/steamrt/sniper/sdk
+            option: --steam
+          - name: Newest compiler (early warning)
+            id: linux-newest-compiler
+            image: debian:sid
+            option: --install-deps
+            early_warning: true
+
+    steps:
+      # The game data is 1.9 GB, so only fetch what the server test needs.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data1/
+            !/lib_zipfiles/
+            !/vs2010/
+            !/steam/
+            /data1/botinfo/
+            /data1/pics/colormap.pcx
+            /data1/maps/dm-deathray.bsp
+
+      - name: Build
+        env:
+          IMAGE: ${{ matrix.image }}
+          OPTION: ${{ matrix.option }}
+        run: |
+          mkdir "$RUNNER_TEMP/build"
+          docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP/build:/build" \
+            "$IMAGE" /src/Tools/Build/build-linux.sh "$OPTION" /build
+
+      - name: Start the server and load a map
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --network none \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/build:/build:ro" \
+            "$IMAGE" /src/Tools/Build/test-server.sh /build/alienarena-ded
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alienarena-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/build/alienarena
+            ${{ runner.temp }}/build/alienarena-ded
+          if-no-files-found: error
+          retention-days: 14

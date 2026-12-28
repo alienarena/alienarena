@@ -7,21 +7,14 @@ Then build the release version in visual studio.
 
 Linux:
 
-z_crc_t was removed from zlib (now just uint32_t) source:https://github.com/zlib-ng/zlib-ng/commit/4db4cfdb5badc8860f7410732b12c45216d709b3
-change line 160 of unix/minizip/zip.c: "z_crc_t" to "unsigned long"
-[Jar-El]
-This might not be needed anymore because I upgraded minizip to a new version in 7.72(.1)
-For the changes to compile the linux-steam version for 7.72.1, see steamlinux.diff.
+To build the Steam version, run this from the top folder of the repository:
 
-METROIDHunter_ used distrobox here, it might work with docker as well.
+docker run --rm -v "$PWD:/src" registry.gitlab.steamos.cloud/steamrt/scout/sdk /src/Tools/Build/build-linux.sh --steam /src/build
 
-For the 7.72.3 release, see all changes in steamlinux.diff
+The programs are put in the build folder. No patch is needed any more. The
+changes from steamlinux.diff are now in the source.
 
-distrobox create --image registry.gitlab.steamos.cloud/steamrt/scout/sdk scout
-distrobox enter scout
-./configure
-echo "#define STEAM_VARIANT 1" >> config/config.h
-make
+METROIDHunter_ used distrobox for earlier releases, which works too.
 
 
 Remarks about alienarena.zip:

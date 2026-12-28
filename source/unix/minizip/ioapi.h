@@ -45,6 +45,12 @@
 #include <stdlib.h>
 #include "zlib.h"
 
+/* zlib older than 1.2.7, such as in the Steam scout runtime, has no z_crc_t.
+ * Its get_crc_table() returns unsigned long instead. */
+#if ZLIB_VERNUM < 0x1270
+typedef unsigned long z_crc_t;
+#endif
+
 #if defined(USE_FILE32API)
 #define fopen64 fopen
 #define ftello64 ftell

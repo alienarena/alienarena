@@ -1,0 +1,2 @@
+# These run inside Linux, so they need Linux line endings on every system.
+/Tools/Build/*.sh text eol=lf

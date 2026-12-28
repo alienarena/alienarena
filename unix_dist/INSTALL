@@ -72,7 +72,7 @@ dependencies.
 For Debian-based distributions (such as Ubuntu and Mint), this command
 should get all of what you need. Enter it all on one command line.
 
-  $ sudo apt-get install build-essentials libx11-dev libxxf86vm-dev \
+  $ sudo apt-get install build-essential libx11-dev libxext-dev libxxf86vm-dev \
     libgl1-mesa-dev libopenal-dev libogg-dev libvorbis-dev \ 
     libcurl4-gnutls-dev libfreetype6-dev libjpeg8-dev libode-dev
 
