@@ -85,7 +85,7 @@ jobs:
           retention-days: 14
 
   windows:
-    name: Windows
+    name: Windows (also used for Steam)
     runs-on: windows-2022
     timeout-minutes: 30
 
