@@ -1,4 +1,4 @@
-name: Linux builds
+name: Builds
 
 # Runs on every branch push for now. The final triggers depend on the
 # branching rules, which haven't been agreed yet.
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  linux:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -81,5 +81,38 @@ jobs:
           path: |
             ${{ runner.temp }}/build/alienarena
             ${{ runner.temp }}/build/alienarena-ded
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data1/
+            !/steam/
+            /data1/botinfo/
+            /data1/pics/colormap.pcx
+            /data1/maps/dm-deathray.bsp
+
+      - name: Build
+        shell: powershell
+        run: Tools\Build\build-windows.ps1 -OutputDir build
+
+      - name: Start the server, load a map and join
+        shell: powershell
+        run: Tools\Build\test-server.ps1 build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alienarena-windows
+          path: build
           if-no-files-found: error
           retention-days: 14

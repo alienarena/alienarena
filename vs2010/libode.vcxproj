@@ -148,7 +148,7 @@
     </Lib>
     <PostBuildEvent>
       <Command>FOR %%h IN (
- $(LibodeSrcDir)include\*.h
+ $(LibodeSrcDir)include\ode\*.h
  ) DO copy %%h  $(LocalIncludeDir)ode\</Command>
       <Message>Copy header files to common local include directory</Message>
     </PostBuildEvent>
@@ -174,7 +174,7 @@
     </Lib>
     <PostBuildEvent>
       <Command>FOR %%h IN (
- $(LibodeSrcDir)include\*.h
+ $(LibodeSrcDir)include\ode\*.h
  ) DO copy %%h  $(LocalIncludeDir)ode\</Command>
       <Message>Copy header files to common local include directory</Message>
     </PostBuildEvent>
@@ -200,7 +200,7 @@
     </Lib>
     <PostBuildEvent>
       <Command>FOR %%h IN (
- $(LibodeSrcDir)include\*.h
+ $(LibodeSrcDir)include\ode\*.h
  ) DO copy %%h  $(LocalIncludeDir)ode\</Command>
       <Message>Copy header files to common local include directory</Message>
     </PostBuildEvent>
