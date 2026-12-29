@@ -3,7 +3,7 @@ Alien Arena Developer Reference
 
 Copyright (C) 2011 COR Entertainment, LLC.
 
-Last update: 2015-01.
+Last update: 2026-12.
 
 == About this Document ==
 
@@ -49,118 +49,98 @@ CAUTION: The SVN versions of the '.sln' and '.vcxproj' files are
 official. Do not commit these without clearance from Irritant.
 Doing so could cause confusion and consternation.
 
-== Visual C++ 2010 Build ==
+== Windows Build ==
 
-*Steps for building Release version with Visual C:*
+*Steps for building the Release version:*
 
-- Install TortoiseSVN.
-- Checkout Alien Arena from SVN.
-- Install and register Microsoft Visual C++ Express 2010.
-- Install the OpenAL SDK.
-- Install the libraries from the '.zip' files.
-- Install the libcurl patch.
-- Run 'premake' to generate 'config.h' for libode.
-- Open the '.sln' file in Visual Studio.
-- Select the Release build and run it.
-- Copy 'VS2010\bin\Release\alienarena.exe' to the top directory.
+- Install Git and Visual Studio 2022. In the Visual Studio installer, select
+  'Desktop development with C++'. The free Community edition is enough.
+- Clone the repository. It is several gigabytes; '--depth 1' leaves out the
+  history and makes the download smaller.
+- Run the build script from the top directory.
+- Copy 'build\alienarena.exe' to the top directory and run it there.
 
-NOTE: For the libode 'config.h' (and maybe some other files), an
-alternative is to get a copy from someone who has a working
-installation.
+...............................................
+> git clone --depth 1 https://github.com/alienarena/alienarena.git
+> cd alienarena
+> powershell -ExecutionPolicy Bypass -File Tools\Build\build-windows.ps1
+> copy build\alienarena.exe .
+...............................................
 
-=== Visual C++ 2013 Express Build ===
+The script needs an internet connection the first time, to download the
+OpenAL headers. To build again after changing the code, run it again.
 
-As of 2014-11, this is known to work, but is not in the SVN
-repository. The plan is to convert to VC++ 2013 in conjunction with
-the SDL2 port (if that is successful). In conjunction with that, other
-(non-SDL2) libraries should be updated.
+CAUTION: The released 'alienarena.exe' is stored in the repository, so Git
+will show your copy as a change. Do not commit it by accident.
+'git checkout alienarena.exe' brings the released one back.
 
-=== Windows Subversion Client ===
+=== What the build script does ===
 
-Install TortoiseSVN, the free Subversion client from Tigris.
-The website is http://tortoisesvn.net/
+The script is 'Tools\Build\build-windows.ps1'. The automatic builds on GitHub
+use it too. It:
 
-To download Alien Arena from the SVN Repository:
+- extracts the libraries from 'lib_zipfiles' to 'vs2010\libsrc'
+- creates the header directories that the projects copy files into
+- copies ODE's 'build\config-default.h' to 'ode\src\config.h'
+- puts the libcurl headers and import library in place
+- downloads the OpenAL Soft headers and verifies the checksum
+- builds the Release configuration of 'alienarena_w32.sln', 32-bit
+- puts 'alienarena.exe' and 'libcurl.dll' in 'build'
 
-- In Windows Explorer, go to the 'Computer -> C: folder'.
-- Right click in the window and select 'SVN Checkout' in the context menu.
-- For the 'URL of repository', enter: 'svn://icculus.org/alienarena/trunk'.
-- For the 'Checkout directory', enter: 'C:\alienarena_w32'.
-- Leave the 'Checkout Depth' at 'Fully Recursive', 'Omit Externals' unchecked, and 'Revision' at 'Head Revision'.
-- Click 'OK', and let TortoiseSVN do its thing.
+=== Testing the build ===
 
-=== Microsoft Visual C++ 2010 Express ===
+This starts a private server with the new program, loads a map, joins it
+with a simulated player, then checks that the server quits cleanly:
 
-Microsoft Visual C\++ 2010 Express is part of Microsoft Visual
-Studio 2010 and is provided free of charge. Registration is
-required. Download Visual C++ 2010 Express from the Microsoft
-website (http://www.microsoft.com/) and install it using the
-default setups.
+...............................................
+> powershell -ExecutionPolicy Bypass -File Tools\Build\test-server.ps1 build
+...............................................
 
-Running programs compiled with VC++ 2010 requires the
-redistributable dll, 'msvcr100.dll'.  Some systems may not
-have it installed; a copy is provided in SVN.
+It does not test graphics or sound. Start a practice game for that.
+
+=== Building inside Visual Studio ===
+
+The project files still ask for the Visual Studio 2015 toolset (v140) and the
+OpenAL 1.1 SDK in 'C:\Program Files (x86)\OpenAL 1.1 SDK'. The script
+overrides both settings, but opening the '.sln' file does not. To build from
+the Visual Studio window:
+
+- Run the script once, to set up the libraries.
+- Install the v140 toolset from the Visual Studio installer.
+- Install the OpenAL 1.1 SDK, or change 'OpenALIncludeDir' in
+  'alienarena_w32.props' to the 'include\AL' directory of the copy that the
+  script put in 'vs2010\libsrc'. Do not commit that change.
+- Open 'alienarena_w32.sln', then select Release and Win32.
+
+The game packs its structs to 1 byte, which newer Windows SDKs refuse to
+compile. If that happens, define 'WINDOWS_IGNORE_PACKING_MISMATCH', as the
+script does.
+
+NOTE: The script only builds Release. The Debug and Tactical configurations
+have not been updated for the current libcurl.
 
 === Libraries ===
 
-Extract the libraries in 'lib_zipfiles' to 'VS2010\libsrc'.
+The libraries are kept as their original '.zip' archives in 'lib_zipfiles',
+because extracting them into the repository would add a lot of clutter. The
+build is set up so that a new version can be extracted next to the old one
+and tried before switching.
 
-*Patch for curl-7.20.1.*
+Most of the libraries did not supply suitable Visual Studio projects when they
+were added, so 'vs2010' has a project for each of them. libcurl is the
+exception: it is a prebuilt DLL. See 'lib_zipfiles\libcurl.readme.txt'.
 
-Unzip 'libcurl_patch.zip' and replace
-'curl-7.20.1/lib/setup_once.h'.  The original file, renamed
-'setup_once_unpatched.h', is included in the '.zip' for
-reference.
+When changing a library version, update 'build-windows.ps1' as well as
+'alienarena_w32.props'.
 
-*Using premake for ODE config*
+=== DLLs ===
 
-A version of premake that supports VC++ 2010 is available at
-http://industriousone.com/premake. Look there and on the ODE website
-for clues.
+These are in the top directory, and the game needs them to run:
 
-
-*Some commentary on libraries*
-
-NOTE: (2014-11) It is likely that with VC++ 2013 we will include
-source subdirectories or pre-built versions for the 3rd party
-libraries.
-
-There is a rationale for keeping the libraries in the original
-'.zip' archives in SVN, rather than extracting them into
-SVN. For one thing, they are large and it would add a lot of
-clutter to the repository. Also, the build is setup to allow
-for multiple co-existing versions when libraries are updated.
-It would be good to be able to bring in a new version's '.zip'
-into SVN and get it working before making the switch in the
-official build.
-
-All the libraries supply build procedures for a variety of
-environments. But, most did not have VC10 builds at the time
-they were setup. The solution was to create projects in Visual
-Studio for each of them. This has advantages, but is more
-complicated than just using a supplied build. It does take
-some work to get the build details correct and consistent.
-
-
-=== OpenAL 1.1 SDK ===
-
-Download the OpenAL SDK from OpenAL.org:
-http://www.openal.org/. (Redirects to the CreativeLabs
-site.) In the Download section, get the 'OpenAL 1.1 Core
-SDK'. Install it in the default location; the build
-procedure is setup to look for it there.
-
-CAUTION: On an x86 system, for example an old XP box, you
-will need to change the path to use "Program files (x86)"
-instead of the default.
-
-Run the 'oalinst.exe' program to setup the OpenAL driver,
-if you have not done that previously.
-
-The 'oalinst.exe' program installs whatever is required for
-OpenAL to use a particular systems sound hardware. It is
-included in the Alien Arena Windows distribution and is in SVN.
-
+- 'libcurl.dll'
+- 'vcruntime140.dll', from Microsoft. The game also uses the Universal C
+  Runtime, which is part of Windows 10 and later.
+- An OpenAL driver. 'oalinst.exe' installs one if the system has none.
 
 === Directory Tree ===
 
@@ -175,10 +155,12 @@ alienarena_w32\::
     sometimes more convenient, to manually edit it. Projects
     can inherit compiler options, etc.  from here; which makes
     it much easier to make changes that affect all projects.
-  msvcr100.dll;;
-    Redistributable for Visual C++ 2010.
+  vcruntime140.dll;;
+    Redistributable for Visual C++.
   oalinst.exe;;
     OpenAL installer.
+  build\;;
+    Created by the build script. The finished program is placed here.
   vs2010\;;
     Build directory for Windows version of Alien Arena.
       Project Files::::
@@ -187,17 +169,17 @@ alienarena_w32\::
        *** crx.vcxproj
        *** game.vcxproj
        *** freetype.vcxproj
-       *** libcurl.vcxproj
+       *** libcurl.vcxproj -- not in the solution
        *** libjpeg.vcxproj
        *** libode.vcxproj
        *** libogg.vcxproj
-       *** libopcode.vcxproj
+       *** libopcode.vcxproj -- not in the solution
        *** libvorbis.vcxproj
        *** libvorbisfile.vcxproj
        *** zlib.vcxproj
       bin\::::
-        Target directory. The 'alienarena.exe' executable is placed
-        here. There are 'RELEASE' and 'DEBUG' subdirectories
+        Target directory. The executable is placed here as
+        'crx.exe'. There are 'RELEASE' and 'DEBUG' subdirectories
         created by the build procedure.
       lib\::::
         Target directory. The game and other libraries
@@ -215,12 +197,14 @@ alienarena_w32\::
       *** ode\
       *** ogg\
       *** vorbis\
-      *** freetype-config\
-      **** ftconfig.h
-      **** ftheader.h
-      **** ftmodule.h
-      **** ftoption.h
-      **** ftstdlib.h
+      *** freetype\
+      freetype-config\::::
+        Settings copied into the FreeType source before it is built.
+      *** ftconfig.h
+      *** ftheader.h
+      *** ftmodule.h
+      *** ftoption.h
+      *** ftstdlib.h
 
 The build procedure populates the 'include' directories for
 the various libraries. Makes the build more complicated, but

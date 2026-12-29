@@ -1,2 +1,6 @@
 # These run inside Linux, so they need Linux line endings on every system.
 /Tools/Build/*.sh text eol=lf
+
+# The Windows build replaces these with copies that have LF line endings.
+/vs2010/include/zlib.h text eol=lf
+/vs2010/include/zconf.h text eol=lf

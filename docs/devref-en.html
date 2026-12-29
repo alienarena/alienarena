@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta name="generator" content="AsciiDoc 8.6.9">
+<meta name="generator" content="AsciiDoc 10.2.1">
 <title>Alien Arena Developer Reference</title>
 <style type="text/css">
 /* Shared CSS for AsciiDoc xhtml11 and html5 backends */
@@ -434,7 +434,7 @@ thead, p.table.header {
 p.table {
   margin-top: 0;
 }
-/* Because the table frame attribute is overriden by CSS in most browsers. */
+/* Because the table frame attribute is overridden by CSS in most browsers. */
 div.tableblock > table[frame="void"] {
   border-style: none;
 }
@@ -776,7 +776,7 @@ asciidoc.install(2);
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph"><p>Copyright &#169; 2011 COR Entertainment, LLC.</p></div>
-<div class="paragraph"><p>Last update: 2015-01.</p></div>
+<div class="paragraph"><p>Last update: 2026-12.</p></div>
 </div>
 </div>
 <div class="sect1">
@@ -836,187 +836,180 @@ Doing so could cause confusion and consternation.</td>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_visual_c_2010_build">Visual C++ 2010 Build</h2>
+<h2 id="_windows_build">Windows Build</h2>
 <div class="sectionbody">
-<div class="paragraph"><p><strong>Steps for building Release version with Visual C:</strong></p></div>
+<div class="paragraph"><p><strong>Steps for building the Release version:</strong></p></div>
 <div class="ulist"><ul>
 <li>
 <p>
-Install TortoiseSVN.
+Install Git and Visual Studio 2022. In the Visual Studio installer, select
+  <em>Desktop development with C++</em>. The free Community edition is enough.
 </p>
 </li>
 <li>
 <p>
-Checkout Alien Arena from SVN.
+Clone the repository. It is several gigabytes; <em>--depth 1</em> leaves out the
+  history and makes the download smaller.
 </p>
 </li>
 <li>
 <p>
-Install and register Microsoft Visual C++ Express 2010.
+Run the build script from the top directory.
 </p>
 </li>
 <li>
 <p>
-Install the OpenAL SDK.
-</p>
-</li>
-<li>
-<p>
-Install the libraries from the <em>.zip</em> files.
-</p>
-</li>
-<li>
-<p>
-Install the libcurl patch.
-</p>
-</li>
-<li>
-<p>
-Run <em>premake</em> to generate <em>config.h</em> for libode.
-</p>
-</li>
-<li>
-<p>
-Open the <em>.sln</em> file in Visual Studio.
-</p>
-</li>
-<li>
-<p>
-Select the Release build and run it.
-</p>
-</li>
-<li>
-<p>
-Copy <em>VS2010\bin\Release\alienarena.exe</em> to the top directory.
+Copy <em>build\alienarena.exe</em> to the top directory and run it there.
 </p>
 </li>
 </ul></div>
-<div class="admonitionblock">
-<table><tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">For the libode <em>config.h</em> (and maybe some other files), an
-alternative is to get a copy from someone who has a working
-installation.</td>
-</tr></table>
-</div>
-<div class="sect2">
-<h3 id="_visual_c_2013_express_build">Visual C++ 2013 Express Build</h3>
-<div class="paragraph"><p>As of 2014-11, this is known to work, but is not in the SVN
-repository. The plan is to convert to VC++ 2013 in conjunction with
-the SDL2 port (if that is successful). In conjunction with that, other
-(non-SDL2) libraries should be updated.</p></div>
-</div>
-<div class="sect2">
-<h3 id="_windows_subversion_client">Windows Subversion Client</h3>
-<div class="paragraph"><p>Install TortoiseSVN, the free Subversion client from Tigris.
-The website is <a href="http://tortoisesvn.net/">http://tortoisesvn.net/</a></p></div>
-<div class="paragraph"><p>To download Alien Arena from the SVN Repository:</p></div>
-<div class="ulist"><ul>
-<li>
-<p>
-In Windows Explorer, go to the <em>Computer &#8594; C: folder</em>.
-</p>
-</li>
-<li>
-<p>
-Right click in the window and select <em>SVN Checkout</em> in the context menu.
-</p>
-</li>
-<li>
-<p>
-For the <em>URL of repository</em>, enter: <em>svn://icculus.org/alienarena/trunk</em>.
-</p>
-</li>
-<li>
-<p>
-For the <em>Checkout directory</em>, enter: <em>C:\alienarena_w32</em>.
-</p>
-</li>
-<li>
-<p>
-Leave the <em>Checkout Depth</em> at <em>Fully Recursive</em>, <em>Omit Externals</em> unchecked, and <em>Revision</em> at <em>Head Revision</em>.
-</p>
-</li>
-<li>
-<p>
-Click <em>OK</em>, and let TortoiseSVN do its thing.
-</p>
-</li>
-</ul></div>
-</div>
-<div class="sect2">
-<h3 id="_microsoft_visual_c_2010_express">Microsoft Visual C++ 2010 Express</h3>
-<div class="paragraph"><p>Microsoft Visual C++ 2010 Express is part of Microsoft Visual
-Studio 2010 and is provided free of charge. Registration is
-required. Download Visual C++ 2010 Express from the Microsoft
-website (<a href="http://www.microsoft.com/">http://www.microsoft.com/</a>) and install it using the
-default setups.</p></div>
-<div class="paragraph"><p>Running programs compiled with VC++ 2010 requires the
-redistributable dll, <em>msvcr100.dll</em>.  Some systems may not
-have it installed; a copy is provided in SVN.</p></div>
-</div>
-<div class="sect2">
-<h3 id="_libraries">Libraries</h3>
-<div class="paragraph"><p>Extract the libraries in <em>lib_zipfiles</em> to <em>VS2010\libsrc</em>.</p></div>
-<div class="paragraph"><p><strong>Patch for curl-7.20.1.</strong></p></div>
-<div class="paragraph"><p>Unzip <em>libcurl_patch.zip</em> and replace
-<em>curl-7.20.1/lib/setup_once.h</em>.  The original file, renamed
-<em>setup_once_unpatched.h</em>, is included in the <em>.zip</em> for
-reference.</p></div>
-<div class="paragraph"><p><strong>Using premake for ODE config</strong></p></div>
-<div class="paragraph"><p>A version of premake that supports VC++ 2010 is available at
-<a href="http://industriousone.com/premake">http://industriousone.com/premake</a>. Look there and on the ODE website
-for clues.</p></div>
-<div class="paragraph"><p><strong>Some commentary on libraries</strong></p></div>
-<div class="admonitionblock">
-<table><tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">(2014-11) It is likely that with VC++ 2013 we will include
-source subdirectories or pre-built versions for the 3rd party
-libraries.</td>
-</tr></table>
-</div>
-<div class="paragraph"><p>There is a rationale for keeping the libraries in the original
-<em>.zip</em> archives in SVN, rather than extracting them into
-SVN. For one thing, they are large and it would add a lot of
-clutter to the repository. Also, the build is setup to allow
-for multiple co-existing versions when libraries are updated.
-It would be good to be able to bring in a new version&#8217;s <em>.zip</em>
-into SVN and get it working before making the switch in the
-official build.</p></div>
-<div class="paragraph"><p>All the libraries supply build procedures for a variety of
-environments. But, most did not have VC10 builds at the time
-they were setup. The solution was to create projects in Visual
-Studio for each of them. This has advantages, but is more
-complicated than just using a supplied build. It does take
-some work to get the build details correct and consistent.</p></div>
-</div>
-<div class="sect2">
-<h3 id="_openal_1_1_sdk">OpenAL 1.1 SDK</h3>
-<div class="paragraph"><p>Download the OpenAL SDK from OpenAL.org:
-<a href="http://www.openal.org/">http://www.openal.org/</a>. (Redirects to the CreativeLabs
-site.) In the Download section, get the <em>OpenAL 1.1 Core
-SDK</em>. Install it in the default location; the build
-procedure is setup to look for it there.</p></div>
+<div class="literalblock">
+<div class="content monospaced">
+<pre>&gt; git clone --depth 1 https://github.com/alienarena/alienarena.git
+&gt; cd alienarena
+&gt; powershell -ExecutionPolicy Bypass -File Tools\Build\build-windows.ps1
+&gt; copy build\alienarena.exe .</pre>
+</div></div>
+<div class="paragraph"><p>The script needs an internet connection the first time, to download the
+OpenAL headers. To build again after changing the code, run it again.</p></div>
 <div class="admonitionblock">
 <table><tr>
 <td class="icon">
 <div class="title">Caution</div>
 </td>
-<td class="content">On an x86 system, for example an old XP box, you
-will need to change the path to use "Program files (x86)"
-instead of the default.</td>
+<td class="content">The released <em>alienarena.exe</em> is stored in the repository, so Git
+will show your copy as a change. Do not commit it by accident.
+<em>git checkout alienarena.exe</em> brings the released one back.</td>
 </tr></table>
 </div>
-<div class="paragraph"><p>Run the <em>oalinst.exe</em> program to setup the OpenAL driver,
-if you have not done that previously.</p></div>
-<div class="paragraph"><p>The <em>oalinst.exe</em> program installs whatever is required for
-OpenAL to use a particular systems sound hardware. It is
-included in the Alien Arena Windows distribution and is in SVN.</p></div>
+<div class="sect2">
+<h3 id="_what_the_build_script_does">What the build script does</h3>
+<div class="paragraph"><p>The script is <em>Tools\Build\build-windows.ps1</em>. The automatic builds on GitHub
+use it too. It:</p></div>
+<div class="ulist"><ul>
+<li>
+<p>
+extracts the libraries from <em>lib_zipfiles</em> to <em>vs2010\libsrc</em>
+</p>
+</li>
+<li>
+<p>
+creates the header directories that the projects copy files into
+</p>
+</li>
+<li>
+<p>
+copies ODE&#8217;s <em>build\config-default.h</em> to <em>ode\src\config.h</em>
+</p>
+</li>
+<li>
+<p>
+puts the libcurl headers and import library in place
+</p>
+</li>
+<li>
+<p>
+downloads the OpenAL Soft headers and verifies the checksum
+</p>
+</li>
+<li>
+<p>
+builds the Release configuration of <em>alienarena_w32.sln</em>, 32-bit
+</p>
+</li>
+<li>
+<p>
+puts <em>alienarena.exe</em> and <em>libcurl.dll</em> in <em>build</em>
+</p>
+</li>
+</ul></div>
+</div>
+<div class="sect2">
+<h3 id="_testing_the_build">Testing the build</h3>
+<div class="paragraph"><p>This starts a private server with the new program, loads a map, joins it
+with a simulated player, then checks that the server quits cleanly:</p></div>
+<div class="literalblock">
+<div class="content monospaced">
+<pre>&gt; powershell -ExecutionPolicy Bypass -File Tools\Build\test-server.ps1 build</pre>
+</div></div>
+<div class="paragraph"><p>It does not test graphics or sound. Start a practice game for that.</p></div>
+</div>
+<div class="sect2">
+<h3 id="_building_inside_visual_studio">Building inside Visual Studio</h3>
+<div class="paragraph"><p>The project files still ask for the Visual Studio 2015 toolset (v140) and the
+OpenAL 1.1 SDK in <em>C:\Program Files (x86)\OpenAL 1.1 SDK</em>. The script
+overrides both settings, but opening the <em>.sln</em> file does not. To build from
+the Visual Studio window:</p></div>
+<div class="ulist"><ul>
+<li>
+<p>
+Run the script once, to set up the libraries.
+</p>
+</li>
+<li>
+<p>
+Install the v140 toolset from the Visual Studio installer.
+</p>
+</li>
+<li>
+<p>
+Install the OpenAL 1.1 SDK, or change <em>OpenALIncludeDir</em> in
+  <em>alienarena_w32.props</em> to the <em>include\AL</em> directory of the copy that the
+  script put in <em>vs2010\libsrc</em>. Do not commit that change.
+</p>
+</li>
+<li>
+<p>
+Open <em>alienarena_w32.sln</em>, then select Release and Win32.
+</p>
+</li>
+</ul></div>
+<div class="paragraph"><p>The game packs its structs to 1 byte, which newer Windows SDKs refuse to
+compile. If that happens, define <em>WINDOWS_IGNORE_PACKING_MISMATCH</em>, as the
+script does.</p></div>
+<div class="admonitionblock">
+<table><tr>
+<td class="icon">
+<div class="title">Note</div>
+</td>
+<td class="content">The script only builds Release. The Debug and Tactical configurations
+have not been updated for the current libcurl.</td>
+</tr></table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_libraries">Libraries</h3>
+<div class="paragraph"><p>The libraries are kept as their original <em>.zip</em> archives in <em>lib_zipfiles</em>,
+because extracting them into the repository would add a lot of clutter. The
+build is set up so that a new version can be extracted next to the old one
+and tried before switching.</p></div>
+<div class="paragraph"><p>Most of the libraries did not supply suitable Visual Studio projects when they
+were added, so <em>vs2010</em> has a project for each of them. libcurl is the
+exception: it is a prebuilt DLL. See <em>lib_zipfiles\libcurl.readme.txt</em>.</p></div>
+<div class="paragraph"><p>When changing a library version, update <em>build-windows.ps1</em> as well as
+<em>alienarena_w32.props</em>.</p></div>
+</div>
+<div class="sect2">
+<h3 id="_dlls">DLLs</h3>
+<div class="paragraph"><p>These are in the top directory, and the game needs them to run:</p></div>
+<div class="ulist"><ul>
+<li>
+<p>
+<em>libcurl.dll</em>
+</p>
+</li>
+<li>
+<p>
+<em>vcruntime140.dll</em>, from Microsoft. The game also uses the Universal C
+  Runtime, which is part of Windows 10 and later.
+</p>
+</li>
+<li>
+<p>
+An OpenAL driver. <em>oalinst.exe</em> installs one if the system has none.
+</p>
+</li>
+</ul></div>
 </div>
 <div class="sect2">
 <h3 id="_directory_tree">Directory Tree</h3>
@@ -1048,11 +1041,11 @@ alienarena_w32.props
 </p>
 </dd>
 <dt class="hdlist1">
-msvcr100.dll
+vcruntime140.dll
 </dt>
 <dd>
 <p>
-    Redistributable for Visual C++ 2010.
+    Redistributable for Visual C++.
 </p>
 </dd>
 <dt class="hdlist1">
@@ -1061,6 +1054,14 @@ oalinst.exe
 <dd>
 <p>
     OpenAL installer.
+</p>
+</dd>
+<dt class="hdlist1">
+build\
+</dt>
+<dd>
+<p>
+    Created by the build script. The finished program is placed here.
 </p>
 </dd>
 <dt class="hdlist1">
@@ -1097,7 +1098,7 @@ freetype.vcxproj
 </li>
 <li>
 <p>
-libcurl.vcxproj
+libcurl.vcxproj&#8201;&#8212;&#8201;not in the solution
 </p>
 </li>
 <li>
@@ -1117,7 +1118,7 @@ libogg.vcxproj
 </li>
 <li>
 <p>
-libopcode.vcxproj
+libopcode.vcxproj&#8201;&#8212;&#8201;not in the solution
 </p>
 </li>
 <li>
@@ -1142,8 +1143,8 @@ bin\
 </dt>
 <dd>
 <p>
-        Target directory. The <em>alienarena.exe</em> executable is placed
-        here. There are <em>RELEASE</em> and <em>DEBUG</em> subdirectories
+        Target directory. The executable is placed here as
+        <em>crx.exe</em>. There are <em>RELEASE</em> and <em>DEBUG</em> subdirectories
         created by the build procedure.
 </p>
 </dd>
@@ -1207,7 +1208,17 @@ vorbis\
 </li>
 <li>
 <p>
+freetype\
+</p>
+</li>
+</ul></div>
+</dd>
+<dt class="hdlist1">
 freetype-config\
+</dt>
+<dd>
+<p>
+        Settings copied into the FreeType source before it is built.
 </p>
 <div class="ulist"><ul>
 <li>
@@ -1234,8 +1245,6 @@ ftoption.h
 <p>
 ftstdlib.h
 </p>
-</li>
-</ul></div>
 </li>
 </ul></div>
 </dd>
@@ -2291,7 +2300,8 @@ can bring something new to the table.</p></div>
 <div id="footnotes"><hr></div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2015-01-13 22:27:22 PST
+Last updated
+ 2026-12-29 12:47:35 UTC
 </div>
 </div>
 </body>

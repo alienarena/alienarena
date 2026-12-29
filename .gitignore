@@ -1,0 +1,20 @@
+# Files made by the Windows build
+/build/
+/vs2010/libsrc/
+/vs2010/lib/
+/vs2010/bin/
+/vs2010/include/curl/
+/vs2010/include/freetype/
+/vs2010/include/jpeg/
+/vs2010/include/ode/
+/vs2010/include/ogg/
+/vs2010/include/vorbis/
+/vs2010/Debug/
+/vs2010/Release/
+/vs2010/Tactical/
+/vs2010/alteria/
+/vs2010/Alteria_debug/
+
+# Visual Studio's own settings
+/.vs/
+*.vcxproj.user
