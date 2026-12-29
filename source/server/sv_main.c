@@ -485,7 +485,6 @@ void SVC_DirectConnect (void)
 	netadr_t	adr;
 	int			i;
 	client_t	*cl, *newcl;
-	client_t	temp;
 	edict_t		*ent;
 	int			edictnum;
 	int			version;
@@ -616,9 +615,6 @@ void SVC_DirectConnect (void)
 		}
 	}
 
-	newcl = &temp;
-	memset (newcl, 0, sizeof(client_t));
-
 	// if there is already a slot for this ip, reuse it
 	for (i=0,cl=svs.clients ; i<maxclients->integer ; i++,cl++)
 	{
@@ -700,7 +696,8 @@ gotnewcl:
 	// build a new connection
 	// accept the new client
 	// this is the only place a client_t is ever initialized
-	*newcl = temp;
+	// clear it in place: client_t is several MB, too big for the stack
+	memset (newcl, 0, sizeof(client_t));
 	newcl->auto_entity_window_min = -1;
 	sv_client = newcl;
 	edictnum = (newcl-svs.clients)+1;
