@@ -2557,6 +2557,12 @@ void CL_Frame( int msec )
 	int packet_trigger;
 	static perftest_t *speedometer = NULL;
 	static perftest_t *accelerometer = NULL;
+
+	if ( dedicated->integer )
+	{ // CL_Init() returns early when dedicated, so the client cvars used below are NULL.
+		return;
+	}
+
 	float FRAMETIME = 1.0/(float)server_tickrate;
 	float ideal_pps = (float)cl_maxpackets->value;
 
@@ -2598,11 +2604,6 @@ void CL_Frame( int msec )
 	// Fill the old integer timers for the rest of the method logic with the precise ones
 	packet_timer = (int)precise_packet_timer;
 	render_timer = (int)precise_render_timer;
-
-	if ( dedicated->integer )
-	{ // crx running as dedicated server crashes without this.
-		return;
-	}
 
 	cls.realtime  = curtime; // time at start of Qcommon_Frame()
 	cls.frametime = 0.0f;    // zero here for debug purposes, set below
