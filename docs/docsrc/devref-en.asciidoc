@@ -107,9 +107,7 @@ the Visual Studio window:
 
 - Run the script once, to set up the libraries.
 - Install the v140 toolset from the Visual Studio installer.
-- Install the OpenAL 1.1 SDK, or change 'OpenALIncludeDir' in
-  'alienarena_w32.props' to the 'include\AL' directory of the copy that the
-  script put in 'vs2010\libsrc'. Do not commit that change.
+- Install the OpenAL 1.1 SDK. See 'OpenAL' below.
 - Open 'alienarena_w32.sln', then select Release and Win32.
 
 The game packs its structs to 1 byte, which newer Windows SDKs refuse to
@@ -133,6 +131,28 @@ exception: it is a prebuilt DLL. See 'lib_zipfiles\libcurl.readme.txt'.
 When changing a library version, update 'build-windows.ps1' as well as
 'alienarena_w32.props'.
 
+=== OpenAL ===
+
+OpenAL plays the game's sound. Building the game and running it need
+different parts of it.
+
+*The SDK, for building.* The build script does not need it installed. It
+downloads the OpenAL Soft headers, which are the only part that the build
+uses. To build inside Visual Studio, do one of these:
+
+- Install the 'OpenAL 1.1 Core SDK' from https://www.openal.org/downloads/.
+  Use the default location; the build procedure is set up to look for it
+  in 'C:\Program Files (x86)\OpenAL 1.1 SDK'.
+- Change 'OpenALIncludeDir' in 'alienarena_w32.props' to the 'include\AL'
+  directory of the copy that the script put in 'vs2010\libsrc'. Do not
+  commit that change.
+
+*The driver, for running the game.* The game loads 'OpenAL32.dll' when it
+starts. Without it, the game runs with no sound. To install it, run
+'oalinst.exe' from the top directory. It installs whatever is required for
+OpenAL to use the system's sound hardware. It is included in the Alien Arena
+Windows distribution and in the repository.
+
 === DLLs ===
 
 These are in the top directory, and the game needs them to run:
@@ -140,7 +160,8 @@ These are in the top directory, and the game needs them to run:
 - 'libcurl.dll'
 - 'vcruntime140.dll', from Microsoft. The game also uses the Universal C
   Runtime, which is part of Windows 10 and later.
-- An OpenAL driver. 'oalinst.exe' installs one if the system has none.
+
+For sound, the system also needs the OpenAL driver. See 'OpenAL' above.
 
 === Directory Tree ===
 

@@ -1,9 +1,15 @@
 name: Builds
 
-# Runs on every branch push for now. The final triggers depend on the
-# branching rules, which haven't been agreed yet.
+#
+# Authored by Cheney - December 2026
+#
+# Builds and tests every pull request, then builds master again after each
+# merge. It can also be started by hand from the Actions page. Nothing is
+# released from here.
 on:
+  pull_request:
   push:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +17,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A new push to a pull request replaces its older run. Runs on master finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   linux:
@@ -85,9 +92,18 @@ jobs:
           retention-days: 14
 
   windows:
-    name: Windows (also used for Steam)
+    name: ${{ matrix.name }}
     runs-on: windows-2022
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            id: windows
+          - name: Steam Windows
+            id: steam-windows
+            steam: true
 
     steps:
       - uses: actions/checkout@v7
@@ -104,7 +120,7 @@ jobs:
 
       - name: Build
         shell: powershell
-        run: Tools\Build\build-windows.ps1 -OutputDir build
+        run: Tools\Build\build-windows.ps1 -OutputDir build -Steam:$${{ matrix.steam || false }}
 
       - name: Start the server, load a map and join
         shell: powershell
@@ -112,7 +128,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: alienarena-windows
+          name: alienarena-${{ matrix.id }}
           path: build
           if-no-files-found: error
           retention-days: 14

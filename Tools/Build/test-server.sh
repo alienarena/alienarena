@@ -1,18 +1,26 @@
 #!/bin/bash
 #
+# Authored by Cheney - December 2026
+#
 # Starts a dedicated server, checks that it loads a map and answers a status
 # request, then checks that it quits cleanly.
 #
-#   Tools/Build/test-server.sh <path to alienarena-ded> [map]
+#   Tools/Build/test-server.sh [--game <folder>] <path to alienarena-ded> [map]
 #
+# --game tests a game folder, such as an unpacked release, instead of this one.
 # The server is private, and runs in a temporary folder.
 
 set -e
 
+top=$(cd "$(dirname "$0")/../.." && pwd)
+if [ "$1" = --game ]; then
+	top=$(cd "$2" && pwd)
+	shift 2
+fi
+
 server=$(readlink -f "$1")
 map=${2:-dm-deathray}
 port=${PORT:-27999}
-top=$(cd "$(dirname "$0")/../.." && pwd)
 
 if [ ! -f "$top/data1/maps/$map.bsp" ]; then
 	echo "Map not found: $map" >&2

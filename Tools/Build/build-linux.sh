@@ -1,5 +1,7 @@
 #!/bin/bash
 #
+# Authored by Cheney - December 2026
+#
 # Builds the Linux client and dedicated server. The automatic builds on
 # GitHub run this script, and it can also be run by hand.
 #

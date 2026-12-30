@@ -1,9 +1,11 @@
 Windows:
 
-Uncomment this line in vs2010/include:
-#define STEAM_VARIANT 1
+To build the Steam version, run this from the top folder of the repository:
 
-Then build the release version in visual studio.
+powershell -ExecutionPolicy Bypass -File Tools\Build\build-windows.ps1 -Steam
+
+The programs are put in the build folder. STEAM_VARIANT doesn't change anything
+on Windows yet, so this version works the same as the normal one.
 
 Linux:
 

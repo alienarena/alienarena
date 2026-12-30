@@ -7,17 +7,23 @@ player join, then checks that it quits cleanly.
     powershell -ExecutionPolicy Bypass -File Tools\Build\test-server.ps1 build
 
 The server is private, only listens on this computer, and runs in a temporary
-folder.
+folder. -GameDir tests a game folder, such as an unpacked release, instead of
+this one.
+
+.NOTES
+Authored by Cheney - December 2026
 #>
 param(
 	[Parameter(Mandatory)] [string]$BuildDir,
 	[string]$Map = 'dm-deathray',
-	[int]$Port = 27999
+	[int]$Port = 27999,
+	[string]$GameDir
 )
 
 $ErrorActionPreference = 'Stop'
 
-$top = (Resolve-Path "$PSScriptRoot\..\..").Path
+if (-not $GameDir) { $GameDir = "$PSScriptRoot\..\.." }
+$top = (Resolve-Path $GameDir).Path
 $BuildDir = (Resolve-Path $BuildDir).Path
 $work = Join-Path ([IO.Path]::GetTempPath()) "aa-server-test-$([Guid]::NewGuid().ToString('N'))"
 $password = [Guid]::NewGuid().ToString('N')
@@ -62,7 +68,7 @@ try {
 	Copy-Item "$top\data1\maps\$Map.bsp" "$work\data1\maps"
 
 	# A relative path, because the game crashes on exit if %APPDATA% is 47
-	# characters or longer (AA-21, STATS_ST_Write in cl_stats.c).
+	# characters or longer (see STATS_ST_Write in cl_stats.c).
 	$env:APPDATA = 'appdata'
 	$server = Start-Process "$work\alienarena.exe" -WorkingDirectory $work -PassThru `
 		-WindowStyle Minimized -ArgumentList ('+set dedicated 1 +set sv_public 0 ' +

@@ -953,9 +953,7 @@ Install the v140 toolset from the Visual Studio installer.
 </li>
 <li>
 <p>
-Install the OpenAL 1.1 SDK, or change <em>OpenALIncludeDir</em> in
-  <em>alienarena_w32.props</em> to the <em>include\AL</em> directory of the copy that the
-  script put in <em>vs2010\libsrc</em>. Do not commit that change.
+Install the OpenAL 1.1 SDK. See <em>OpenAL</em> below.
 </p>
 </li>
 <li>
@@ -990,6 +988,35 @@ exception: it is a prebuilt DLL. See <em>lib_zipfiles\libcurl.readme.txt</em>.</
 <em>alienarena_w32.props</em>.</p></div>
 </div>
 <div class="sect2">
+<h3 id="_openal">OpenAL</h3>
+<div class="paragraph"><p>OpenAL plays the game&#8217;s sound. Building the game and running it need
+different parts of it.</p></div>
+<div class="paragraph"><p><strong>The SDK, for building.</strong> The build script does not need it installed. It
+downloads the OpenAL Soft headers, which are the only part that the build
+uses. To build inside Visual Studio, do one of these:</p></div>
+<div class="ulist"><ul>
+<li>
+<p>
+Install the <em>OpenAL 1.1 Core SDK</em> from <a href="https://www.openal.org/downloads/">https://www.openal.org/downloads/</a>.
+  Use the default location; the build procedure is set up to look for it
+  in <em>C:\Program Files (x86)\OpenAL 1.1 SDK</em>.
+</p>
+</li>
+<li>
+<p>
+Change <em>OpenALIncludeDir</em> in <em>alienarena_w32.props</em> to the <em>include\AL</em>
+  directory of the copy that the script put in <em>vs2010\libsrc</em>. Do not
+  commit that change.
+</p>
+</li>
+</ul></div>
+<div class="paragraph"><p><strong>The driver, for running the game.</strong> The game loads <em>OpenAL32.dll</em> when it
+starts. Without it, the game runs with no sound. To install it, run
+<em>oalinst.exe</em> from the top directory. It installs whatever is required for
+OpenAL to use the system&#8217;s sound hardware. It is included in the Alien Arena
+Windows distribution and in the repository.</p></div>
+</div>
+<div class="sect2">
 <h3 id="_dlls">DLLs</h3>
 <div class="paragraph"><p>These are in the top directory, and the game needs them to run:</p></div>
 <div class="ulist"><ul>
@@ -1004,12 +1031,8 @@ exception: it is a prebuilt DLL. See <em>lib_zipfiles\libcurl.readme.txt</em>.</
   Runtime, which is part of Windows 10 and later.
 </p>
 </li>
-<li>
-<p>
-An OpenAL driver. <em>oalinst.exe</em> installs one if the system has none.
-</p>
-</li>
 </ul></div>
+<div class="paragraph"><p>For sound, the system also needs the OpenAL driver. See <em>OpenAL</em> above.</p></div>
 </div>
 <div class="sect2">
 <h3 id="_directory_tree">Directory Tree</h3>
@@ -2301,7 +2324,7 @@ can bring something new to the table.</p></div>
 <div id="footer">
 <div id="footer-text">
 Last updated
- 2026-12-29 12:47:35 UTC
+ 2026-12-29 14:45:54 UTC
 </div>
 </div>
 </body>

@@ -11,8 +11,13 @@ automatic builds on GitHub run this script, and it can also be run by hand:
 It needs Visual Studio 2022 with "Desktop development with C++". The first run
 downloads the OpenAL headers. alienarena.exe and libcurl.dll are put in the
 output folder, "build" by default.
+
+-Steam builds the Steam version, by defining STEAM_VARIANT.
+
+.NOTES
+Authored by Cheney - December 2026
 #>
-param([string]$OutputDir = 'build')
+param([string]$OutputDir = 'build', [switch]$Steam)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -93,12 +98,25 @@ if (Test-Path $vswhere) {
 }
 if (-not $msbuild) { throw 'Visual Studio 2022 with C++ was not found' }
 
+# Visual Studio doesn't notice when STEAM_VARIANT changes, so rebuild everything
+# if the last build here was the other version, or stopped while switching.
+$variant = if ($Steam) { 'steam' } else { 'standard' }
+$variantFile = "$vs2010\Release\variant.txt"
+$target = 'Build'
+if (Test-Path "$vs2010\Release") {
+	$last = if (Test-Path $variantFile) { Get-Content $variantFile } else { 'standard' }
+	if ($last -ne $variant) { $target = 'Rebuild' }
+}
+New-Item -ItemType Directory -Force "$vs2010\Release" | Out-Null
+Set-Content $variantFile $(if ($target -eq 'Rebuild') { 'unfinished' } else { $variant })
+
 # The game packs its structs to 1 byte, which newer Windows SDKs refuse to
 # compile unless this is defined.
 $oldCL = $env:CL
 $env:CL = "$oldCL /DWINDOWS_IGNORE_PACKING_MISMATCH"
+if ($Steam) { $env:CL += ' /DSTEAM_VARIANT' }
 try {
-	& $msbuild "$top\alienarena_w32.sln" /m /nologo /v:minimal `
+	& $msbuild "$top\alienarena_w32.sln" "/t:$target" /m /nologo /v:minimal `
 		/p:Configuration=Release /p:Platform=Win32 `
 		/p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 `
 		"/p:OpenALIncludeDir=$libsrc\$openal\include\AL"
@@ -107,7 +125,9 @@ try {
 	$env:CL = $oldCL
 }
 
+Set-Content $variantFile $variant
+
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 Copy-Item "$vs2010\bin\Release\crx.exe" "$OutputDir\alienarena.exe"
 Copy-Item "$libsrc\$curl\bin\libcurl.dll" $OutputDir
-Write-Host "Built $((Resolve-Path $OutputDir).Path)\alienarena.exe"
+Write-Host "Built the $variant version: $((Resolve-Path $OutputDir).Path)\alienarena.exe"
