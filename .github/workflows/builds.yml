@@ -39,10 +39,6 @@ jobs:
             id: steam-linux-scout
             image: registry.gitlab.steamos.cloud/steamrt/scout/sdk
             option: --steam
-          - name: Steam Linux (sniper)
-            id: steam-linux-sniper
-            image: registry.gitlab.steamos.cloud/steamrt/sniper/sdk
-            option: --steam
           - name: Newest compiler (early warning)
             id: linux-newest-compiler
             image: debian:sid
