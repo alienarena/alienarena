@@ -578,10 +578,11 @@ void NET_OpenIP (void)
 
 	if (!ip_sockets[NS_CLIENT])
 	{
+		// Random by default, so players behind one router don't clash.
 		port = Cvar_Get("ip_clientport", "0", CVAR_NOSET)->value;
 		if (!port)
 		{
-			port = Cvar_Get("clientport", va("%i", PORT_CLIENT), CVAR_NOSET)->value;
+			port = Cvar_Get("clientport", "0", CVAR_NOSET)->value;
 			if (!port)
 				port = PORT_ANY;
 		}
@@ -680,7 +681,7 @@ void NET_OpenIPX (void)
 		port = Cvar_Get("ipx_clientport", "0", CVAR_NOSET)->value;
 		if (!port)
 		{
-			port = Cvar_Get("clientport", va("%i", PORT_CLIENT), CVAR_NOSET)->value;
+			port = Cvar_Get("clientport", "0", CVAR_NOSET)->value;
 			if (!port)
 				port = PORT_ANY;
 		}
