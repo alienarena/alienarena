@@ -298,7 +298,7 @@ void SV_SpawnServer (char *server, char *spawnpoint, server_state_t serverstate,
 	ge->RunFrame ();
 
 	// Warn if there are more than 90% of maxentities
-	for (int i = 0; i < maxentities->integer; i++) {
+	for (i = 0; i < maxentities->integer; i++) {
 		if (EDICT_NUM(i)->inuse) {
 			used_edicts++;
 		}

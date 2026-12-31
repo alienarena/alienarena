@@ -1,0 +1,130 @@
+name: Builds
+
+#
+# Authored by Cheney - December 2026
+#
+# Builds and tests every pull request, then builds master again after each
+# merge. It can also be started by hand from the Actions page. Nothing is
+# released from here.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A new push to a pull request replaces its older run. Runs on master finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # An early warning for problems with new compilers. It doesn't fail the run.
+    continue-on-error: ${{ matrix.early_warning || false }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            id: linux
+            image: ubuntu:22.04
+            option: --install-deps
+          - name: Steam Linux (scout)
+            id: steam-linux-scout
+            image: registry.gitlab.steamos.cloud/steamrt/scout/sdk
+            option: --steam
+          - name: Newest compiler (early warning)
+            id: linux-newest-compiler
+            image: debian:sid
+            option: --install-deps
+            early_warning: true
+
+    steps:
+      # The game data is 1.9 GB, so only fetch what the server test needs.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data1/
+            !/lib_zipfiles/
+            !/vs2010/
+            !/steam/
+            /data1/botinfo/
+            /data1/pics/colormap.pcx
+            /data1/maps/dm-deathray.bsp
+
+      - name: Build
+        env:
+          IMAGE: ${{ matrix.image }}
+          OPTION: ${{ matrix.option }}
+        run: |
+          mkdir "$RUNNER_TEMP/build"
+          docker run --rm -v "$PWD:/src:ro" -v "$RUNNER_TEMP/build:/build" \
+            "$IMAGE" /src/Tools/Build/build-linux.sh "$OPTION" /build
+
+      - name: Start the server and load a map
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run --rm --network none \
+            -v "$PWD:/src:ro" -v "$RUNNER_TEMP/build:/build:ro" \
+            "$IMAGE" /src/Tools/Build/test-server.sh /build/alienarena-ded
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alienarena-${{ matrix.id }}
+          path: |
+            ${{ runner.temp }}/build/alienarena
+            ${{ runner.temp }}/build/alienarena-ded
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            id: windows
+          - name: Steam Windows
+            id: steam-windows
+            steam: true
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data1/
+            !/steam/
+            /data1/botinfo/
+            /data1/pics/colormap.pcx
+            /data1/maps/dm-deathray.bsp
+
+      - name: Build
+        shell: powershell
+        run: Tools\Build\build-windows.ps1 -OutputDir build -Steam:$${{ matrix.steam || false }}
+
+      - name: Start the server, load a map and join
+        shell: powershell
+        run: Tools\Build\test-server.ps1 build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: alienarena-${{ matrix.id }}
+          path: build
+          if-no-files-found: error
+          retention-days: 14
