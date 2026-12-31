@@ -520,7 +520,7 @@ do { \
 	}	
 
 	vtriangles = (unsigned int *) (pbase + header->ofs_triangles);
-	for(i = 0; i < mod->numvertexes*3; i++)
+	for(i = 0; i < mod->num_triangles*3; i++)
 		vtriangles[i] = LittleLong (vtriangles[i]);
 
 	/*
