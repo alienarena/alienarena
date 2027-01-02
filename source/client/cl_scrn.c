@@ -1098,6 +1098,16 @@ char		*sb_nums[2][11] =
 #define	ICON_HEIGHT	24
 #define	CHAR_WIDTH	16
 #define	ICON_SPACE	8
+#define	NUM_PIC_SCALE	7.2	// number pics are drawn at scale/NUM_PIC_SCALE
+
+// Moves a number down so it's centered beside a team emblem. Both pics are
+// 128 pixels high, and emblems are drawn at scale/4.
+#define	TEAM_SCORE_OFFSET	((128/4.0 - 128/NUM_PIC_SCALE)/2.0)
+
+// Height of the red team score on the side panel. Older servers send a height
+// that's slightly too low for the panel.
+#define	OLD_RED_SCORE_YT	132
+#define	RED_SCORE_YT		129
 
 
 
@@ -1144,9 +1154,13 @@ void SizeHUDString (char *string, int *w, int *h)
 /*
 ==============
 SCR_DrawField
+
+If angled is true, the number is tilted and moved to follow the angled HUD
+panels. That depends on where it is on the screen, so use false for numbers
+that aren't on one of those panels.
 ==============
 */
-void SCR_DrawField (int x, int y, int color, int width, int value, float scale)
+void SCR_DrawField (int x, int y, int color, int width, int value, float scale, qboolean angled)
 {
 	char	num[16], *ptr;
 	int		l;
@@ -1173,7 +1187,10 @@ void SCR_DrawField (int x, int y, int color, int width, int value, float scale)
 		else
 			frame = *ptr -'0';
 
-		Draw_AngledScaledPic (x,y,scale/7.2,sb_nums[color][frame], true);
+		if (angled)
+			Draw_AngledScaledPic (x,y,scale/NUM_PIC_SCALE,sb_nums[color][frame], true);
+		else
+			Draw_ScaledPic (x,y,scale/NUM_PIC_SCALE,sb_nums[color][frame]);
 		x += CHAR_WIDTH*scale;
 		ptr++;
 		l--;
@@ -1217,6 +1234,8 @@ static void SCR_ExecuteLayoutString (const char *s)
 	FNT_font_t		font;
 	struct FNT_window_s	box;
 	int			x, y, ny=0; //ny is coordinates used for new sb layout client tags only
+	int			emblem_y; //top of the last team emblem drawn on the scoreboard
+	int			last_yt = 0; //last height set from the top of the screen, before scaling
 	int			value;
 	char *			token;
 	int			numwidth = 3; //amount of digits of number being drawn
@@ -1241,7 +1260,7 @@ static void SCR_ExecuteLayoutString (const char *s)
 	height = cl.refdef.height;
 	
 	x = left = cl.refdef.x;
-	y = ny = top = cl.refdef.y;
+	y = ny = emblem_y = top = cl.refdef.y;
 	right = left+width;
 	bottom = top+height;
 	midx = left+width/2;
@@ -1287,7 +1306,8 @@ static void SCR_ExecuteLayoutString (const char *s)
 		if (!strcmp(token, "yt"))
 		{
 			token = COM_Parse (&s);
-			y = top + atoi(token)*scale;
+			last_yt = atoi(token);
+			y = top + last_yt*scale;
 			continue;
 		}
 		if (!strcmp(token, "yb"))
@@ -1555,6 +1575,9 @@ static void SCR_ExecuteLayoutString (const char *s)
 			}
 			else {
 				Draw_ScaledPic (x, y, scale/4.0, token);
+				if (!strcmp(token, "team1") || !strcmp(token, "team2") ||
+					!strcmp(token, "ctf1") || !strcmp(token, "ctf2"))
+					emblem_y = y;
 			}
 			continue;
 		}
@@ -1565,8 +1588,22 @@ static void SCR_ExecuteLayoutString (const char *s)
 				token = COM_Parse (&s);
 				numwidth = atoi(token);
 				token = COM_Parse (&s);
-				value = cl.frame.playerstate.stats[atoi(token)];
-				SCR_DrawField (x, y, 0, numwidth, value, scale);
+				index = atoi(token);
+				value = cl.frame.playerstate.stats[index];
+				if (newSBlayout && (index == STAT_REDSCORE || index == STAT_BLUESCORE))
+				{
+					// Team score on the scoreboard. Servers place the blue score higher
+					// than the red one, to make up for older clients moving it down with
+					// the angled HUD effect. It's drawn flat here, so ignore the server's
+					// height and line it up with the emblem.
+					SCR_DrawField (x, emblem_y + TEAM_SCORE_OFFSET*scale, 0, numwidth, value, scale, false);
+				}
+				else
+				{
+					if (index == STAT_REDSCORE && last_yt == OLD_RED_SCORE_YT)
+						y = top + RED_SCORE_YT*scale;
+					SCR_DrawField (x, y, 0, numwidth, value, scale, true);
+				}
 			}
 
 			continue;
@@ -1590,7 +1627,7 @@ static void SCR_ExecuteLayoutString (const char *s)
 				else
 					color = 1;
 
-				SCR_DrawField (x, y, color, numwidth, value, scale);
+				SCR_DrawField (x, y, color, numwidth, value, scale, true);
 			}
 
 			//draw the zoom scope pic if we are using the zoom
@@ -1622,7 +1659,7 @@ static void SCR_ExecuteLayoutString (const char *s)
 				else
 					continue;	// negative number = don't show
 
-				SCR_DrawField (x, y, color, numwidth, value, scale);
+				SCR_DrawField (x, y, color, numwidth, value, scale, true);
 			}
 
 			continue;
@@ -1640,7 +1677,7 @@ static void SCR_ExecuteLayoutString (const char *s)
 
 				color = 0;	// green
 
-				SCR_DrawField (x, y, color, numwidth, value, scale);
+				SCR_DrawField (x, y, color, numwidth, value, scale, true);
 			}
 
 			continue;

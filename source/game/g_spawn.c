@@ -665,7 +665,7 @@ char *team_statusbar =
 "num 3 20 "
 
 //  red team
-"yt 132 "
+"yt 129 "
 "num 3 21 "
 //  blue team
 "yt 166 "
